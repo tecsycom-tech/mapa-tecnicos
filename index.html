@@ -759,7 +759,7 @@ input[name="zoneSelector"]:focus-visible + .form-check-label{ outline:2px solid 
 .map-tool-btn i{ color:var(--brand); transition:color .18s; }
 .map-tool-btn:hover{ background:var(--brand-soft); border-color:transparent; color:var(--brand-deep)!important; transform:translateY(-1px); }
 .map-tool-btn:active{ transform:translateY(0); }
-#route-trace-btn.active,#zone-draw-btn.active,#sim-btn.active,#tec-sim-toggle-btn.active,#estado-all-toggle-btn.active,#gestion-panel-btn.active{
+#route-trace-btn.active,#zone-draw-btn.active,#sim-btn.active,#tec-sim-toggle-btn.active,#estado-all-toggle-btn.active,#tec-label-toggle-btn.active,#gestion-panel-btn.active{
   background:linear-gradient(135deg,var(--brand) 0%,#4F8CFF 100%)!important; color:#fff!important; border-color:transparent!important;
   box-shadow:0 4px 14px rgba(37,99,235,.4);
 }
@@ -1176,6 +1176,10 @@ input[name="zoneSelector"]:focus-visible + .form-check-label{ outline:2px solid 
       <div class="map-tool-separator"></div>
       <button id="estado-all-toggle-btn" class="map-tool-btn" title="Mostrar todos los estados en el mapa (por defecto solo se muestran EN CAMINO, EN PROCESO, COORDINADO y PROGRAMADO)">
         <i class="fas fa-layer-group"></i> Todos los Estados
+      </button>
+      <div class="map-tool-separator"></div>
+      <button id="tec-label-toggle-btn" class="map-tool-btn" title="Mostrar/ocultar el nombre del técnico al lado izquierdo de cada pin asignado">
+        <i class="fas fa-user-tag"></i> Nombre Técnico
       </button>
       <div class="map-tool-separator"></div>
       <button id="gestion-panel-btn" class="map-tool-btn" title="Marcas de gestión/coordinación de clientes">
@@ -2754,7 +2758,7 @@ function renderMarkersFromRecords(records) {
     // (contraparte de la etiqueta de Distrito, que solo aparece mientras no hay técnico).
     const _tecNombre=String(record.Tecnico||'').trim();
     const _tecNombreEsc=_tecNombre.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
-    const tecnicoLabelHtml=(!sinTecnico&&_tecNombre)?`<div class="tecnico-label" title="${_tecNombreEsc}" style="position:absolute;top:50%;right:100%;transform:translateY(-50%);margin-right:6px;z-index:9999;">${_tecNombreEsc}</div>`:'';
+    const tecnicoLabelHtml=(!sinTecnico&&_tecNombre&&isTecLabelVisible())?`<div class="tecnico-label" title="${_tecNombreEsc}" style="position:absolute;top:50%;right:100%;transform:translateY(-50%);margin-right:6px;z-index:9999;">${_tecNombreEsc}</div>`:'';
 
     // Flecha → roja para registros con Agencia: VENTA
     const esAgenciaVenta=record.Agencia&&String(record.Agencia).trim().toUpperCase()==='VENTA';
@@ -3073,6 +3077,20 @@ document.addEventListener('DOMContentLoaded', () => {
     const nowVisible=!isTecSimVisible();
     localStorage.setItem('showTecSim', nowVisible ? 'true' : 'false');
     tecSimBtn.classList.toggle('active', nowVisible);
+    renderMarkers();
+  });
+});
+
+// ── Botón: mostrar/ocultar etiqueta con el nombre del técnico (por defecto activada) ──
+function isTecLabelVisible(){ return localStorage.getItem('showTecLabel')!=='false'; }
+document.addEventListener('DOMContentLoaded', () => {
+  const tecLabelBtn=document.getElementById('tec-label-toggle-btn');
+  if(!tecLabelBtn) return;
+  tecLabelBtn.classList.toggle('active', isTecLabelVisible());
+  tecLabelBtn.addEventListener('click', () => {
+    const nowVisible=!isTecLabelVisible();
+    localStorage.setItem('showTecLabel', nowVisible ? 'true' : 'false');
+    tecLabelBtn.classList.toggle('active', nowVisible);
     renderMarkers();
   });
 });
